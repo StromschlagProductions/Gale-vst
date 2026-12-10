@@ -6,6 +6,18 @@
 int main()
 {
     juce::ScopedJuceInitialiser_GUI init;
+    { // Editable text uses the same units as the display and accepts decimal commas.
+        auto textOwner = std::make_unique<GaleProcessor>();
+        auto& textProcessor = *textOwner;
+        auto parse = [&] (const char* id, const char* text) { auto* p = textProcessor.apvts.getParameter (id); CHECK (p != nullptr); return p->convertFrom0to1 (p->getValueForText (text)); };
+        CHECK (std::abs (parse ("gust", "50 %") - (0.5f)) < 0.02f);
+        CHECK (std::abs (parse ("howl", "25 %") - (0.25f)) < 0.02f);
+        CHECK (std::abs (parse ("autoGust", "aus") - (0.0f)) < 0.02f);
+        CHECK (std::abs (parse ("shelter", "drinnen") - (1.0f)) < 0.02f);
+        CHECK (std::abs (parse ("baseLevel", "aus") - (-60.0f)) < 0.02f);
+        CHECK (std::abs (parse ("baseLevel", "-32,5 dB") - (-32.5f)) < 0.02f);
+    }
+
     auto p = std::make_unique<GaleProcessor>();
 
     // Stereo (Standard), Mono rein/Stereo raus und reine Mono-Spur werden akzeptiert, Surround nicht

@@ -463,6 +463,13 @@ public:
         for (int i = 0; i < n; ++i)
         {
             if (phase == 0) tick();
+            // BLOW has already faded completely. Keep control/event time running,
+            // but freeze inaudible noise/filter histories until the soft restart.
+            if (! P.blow && onPos == 0.0f)
+            {
+                phase = (phase + 1) & (kCtl - 1); ++now;
+                continue; // input remains bit-identical
+            }
             const float nC = rngC.white(), nCG = rngCG.white();
             const float pC = walkC.tick (rngWC);
             for (int c = 0; c < 2; ++c)

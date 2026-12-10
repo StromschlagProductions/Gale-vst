@@ -1,5 +1,7 @@
 # GALE – Audio Drama Wind & Gust Simulator <sub><picture><source media="(prefers-color-scheme: dark)" srcset="docs/symbol-dunkel.png"><img src="docs/symbol-hell.png" alt="Windlinien" height="36"></picture></sub>
 
+Aktuell: **1.5** · [Änderungen und Hinweise](docs/releases/1.5.md)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dunkel.png">
   <img src="docs/logo-hell.png" alt="Stromschlag Audio" height="64">

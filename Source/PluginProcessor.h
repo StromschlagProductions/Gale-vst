@@ -1,6 +1,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "GaleDSP.h"
+#include <limits>
 
 class GaleProcessor : public juce::AudioProcessor,
                       private juce::AudioProcessorValueTreeState::Listener
@@ -22,7 +23,7 @@ public:
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
-    double getTailLengthSeconds() const override { return 4.0; }
+    double getTailLengthSeconds() const override { return pBlow != nullptr && pBlow->load() > 0.5f ? std::numeric_limits<double>::infinity() : 4.0; }
 
     // Presets (Version 1): sie setzen nur die Regler
     int getNumPrograms() override;

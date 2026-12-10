@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "ParameterText.h"
 
 static juce::String u8 (const char* s) { return juce::String (juce::CharPointer_UTF8 (s)); }
 
@@ -31,16 +32,16 @@ juce::AudioProcessorValueTreeState::ParameterLayout GaleProcessor::createLayout(
     AudioProcessorValueTreeState::ParameterLayout layout;
 
     auto percent = AudioParameterFloatAttributes().withStringFromValueFunction (
-        [] (float v, int) { return String (roundToInt (v * 100.0f)) + " %"; });
+        [] (float v, int) { return String (roundToInt (v * 100.0f)) + " %"; }).withValueFromStringFunction (stromtext::percent);
     auto decibel = AudioParameterFloatAttributes().withStringFromValueFunction (
-        [] (float v, int) { return String (v, 1) + " dB"; });
+        [] (float v, int) { return String (v, 1) + " dB"; }).withValueFromStringFunction ([] (const String& t) { return stromtext::number (t); });
     auto autoText = AudioParameterFloatAttributes().withStringFromValueFunction (
-        [] (float v, int) { const int pct = roundToInt (v * 100.0f); return pct <= 0 ? String ("aus") : String (pct) + " %"; });
+        [] (float v, int) { const int pct = roundToInt (v * 100.0f); return pct <= 0 ? String ("aus") : String (pct) + " %"; }).withValueFromStringFunction (stromtext::percent);
     auto shelterText = AudioParameterFloatAttributes().withStringFromValueFunction (
         [] (float v, int) { const int pct = roundToInt (v * 100.0f);
-                            return pct <= 0 ? u8 ("drau\xc3\x9f" "en") : pct >= 100 ? String ("drinnen") : String (pct) + " %"; });
+                            return pct <= 0 ? u8 ("drau\xc3\x9f" "en") : pct >= 100 ? String ("drinnen") : String (pct) + " %"; }).withValueFromStringFunction ([] (const String& t) { return t.trim().equalsIgnoreCase ("drinnen") ? 1.0f : stromtext::percent (t); });
     auto baseText = AudioParameterFloatAttributes().withStringFromValueFunction (
-        [] (float v, int) { return v <= kBaseMin + 0.05f ? String ("aus") : String (v, 1) + " dB"; });
+        [] (float v, int) { return v <= kBaseMin + 0.05f ? String ("aus") : String (v, 1) + " dB"; }).withValueFromStringFunction ([] (const String& t) { return t.trim().equalsIgnoreCase ("aus") ? kBaseMin : stromtext::number (t, kBaseMin); });
 
     layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "gust", 1 }, "Gust / Intensity",
                                                        NormalisableRange<float> (0.0f, 1.0f), 0.3f, percent));
