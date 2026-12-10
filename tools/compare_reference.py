@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare every sample with Gale 1.1, including BLOW off/on. Needs git history and g++."""
+"""Compare sustained wind and the audible fade with Gale 1.1 before intentional v1.5 sleep. Needs git history and g++."""
 import os
 import pathlib
 import subprocess
@@ -16,7 +16,11 @@ with tempfile.TemporaryDirectory() as directory:
         subprocess.run([os.environ.get("CXX", "g++"), "-O3", "-std=c++17", "-ffp-contract=off", f'-DHEADER="{header}"',
                         str(root / "Tests/ReferenceRender.cpp"), "-o", str(executable)], check=True)
         output = work / (label + ".f32")
-        subprocess.run([str(executable), str(output)], check=True)
+        with output.open("wb") as joined:
+            for scenario in ["continuous", "fade"]:
+                part = work / (label + scenario + ".f32")
+                subprocess.run([str(executable), str(part), scenario], check=True)
+                joined.write(part.read_bytes())
         files.append(output)
     with files[0].open("rb") as before, files[1].open("rb") as after:
         size = 0
@@ -31,4 +35,4 @@ with tempfile.TemporaryDirectory() as directory:
             if not a:
                 break
             size += len(a)
-    print(f"PASS: {size // 4} channel samples identical, five rates, four environments, BLOW off/on")
+    print(f"PASS: {size // 4} channel samples identical, five rates, four environments, continuous BLOW and pre-sleep fade; sleep/restart checked separately in DSPTests")
